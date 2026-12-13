@@ -16,8 +16,8 @@ CORE4D clip -> retarget to the T1 -> clean -> train one policy on all clips -> c
 | Retargeting and cleaning | Done | 1,543 usable one-person motions: 1,390 to train on, 153 held out as a test |
 | Randomized training | Done | Random motor delay, gains, friction, masses, sensor noise and shoves |
 | MuJoCo check | Done | One plain and 20 disturbed runs per motion, with the robot's own safety stops |
-| Motion preview (the policy sees 0.6 s ahead) | Done, short test | See the results below |
-| Long training with the preview | **In progress** | 15 billion steps, about 6.5 hours on an RTX 5090 |
+| Motion preview (the policy sees 0.6 s ahead) | Done | Fixed most of the short walking; see the results below |
+| Long training with the preview | Done | 15 billion steps, 6.5 hours on an RTX 5090 |
 | Deploy, logging and safety stop | Done in simulation | The deploy program runs start to finish against a simulated T1. It has **never run on a real robot** |
 | One command from clip to robot package | Done | `core4d.py prepare`, about half a minute per clip |
 | Real T1 hanging in the gantry | Not started | Needs the robot |
@@ -33,12 +33,17 @@ Each motion is played once as it is and four times with delay, wrong gains, othe
 |---|---|---|---|---|---|
 | Before CORE4D training (not included) | 150 of 153 | 605 of 612 | 26% | 0.115 rad | |
 | `core4d_no_preview`: trained on CORE4D | 153 of 153 | 612 of 612 | 64% | 0.062 rad | 0.46 rad |
-| `core4d_all`: with the preview, short test | 153 of 153 | 612 of 612 | **84%** | 0.050 rad | 0.45 rad |
+| With the preview, short test (not included) | 153 of 153 | 612 of 612 | 84% | 0.050 rad | 0.45 rad |
+| `core4d_all`: with the preview, long training | 153 of 153 | 612 of 612 | **93%** | 0.049 rad | 0.47 rad |
 
 The robot's safety stop is at 0.60 rad of lean. Distance is measured on the 47 motions that go further than 0.5 m.
 All of these numbers are from simulation.
 
-The commands use `core4d_all`. Each folder's `exam.json` has the result of every run.
+In a second test with 20 other disturbed runs per motion (3,060 runs per policy), both included policies finished every
+run. The largest lean was 0.47 rad with `core4d_all` and 0.51 rad with `core4d_no_preview`.
+
+The commands use `core4d_all`. It had 32 billion steps after the general policy: 15 without the preview, then 17 with it.
+`train` does 15 with it from the start, which hasn't been run as one piece. Each folder's `exam.json` has the result of every run.
 
 `two_robot_box/model_5000.pt` is the best checkpoint of the paused box task, for `collab_train.py --resume`. It doesn't
 solve the task: a helper force still held up 40% of the box's weight when it was saved.

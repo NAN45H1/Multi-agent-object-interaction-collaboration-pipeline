@@ -50,7 +50,7 @@ policy has never seen. Clips with under 2 s usable are left out.
 
 **Train.** Fine-tunes the general policy (it259000, in `training/policies/core4d_base/`) on the library with MuJoCo Warp.
 The policy sees the next 0.6 s of the motion (`motion_plan.py`): where the trunk goes and what the legs do. Without it,
-the robot walked only 64% of each motion's distance. Randomized in every episode, as constants in `mj_env.py`:
+the robot walked only 64% of each motion's distance (median); with it, 93%. Randomized in every episode, as constants in `mj_env.py`:
 
 | What | Range | Constant |
 |---|---|---|
