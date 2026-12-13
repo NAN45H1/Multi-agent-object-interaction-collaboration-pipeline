@@ -1,0 +1,7 @@
+{
+  "motion": "core4d_all",
+  "trained_in": "MuJoCo Warp on the GPU (mjw_env.py, lindy_gpu_train.py PPO)",
+  "env_steps": 93288333312,
+  "iteration": 297147,
+  "plan": false
+}

@@ -26,7 +26,7 @@ To make that policy again, for example with wider randomization after the first 
 | Stage | Command | Result |
 |---|---|---|
 | Library | `python3 training/core4d.py library` (7 min; delete `training/motions/core4d_all` and `core4d_heldout` first) | 1,390 motions to train on, 153 held out |
-| Train | `python3 training/core4d.py train` (about 6 h) | checkpoints in `training/logs/mjw/core4d_all/` |
+| Train | `python3 training/core4d.py train` (about 6 h) | the policy in `training/policies/core4d_all/`, replacing the one there |
 | Exam | `python3 training/core4d.py exam` | how it does on the held-out motions |
 
 If one clip still fails, train on it alone with `train core4d_<clip>`, then `check core4d_<clip> --policy core4d_<clip>`.

@@ -91,19 +91,15 @@ def library(args: argparse.Namespace) -> None:
         sum(usable), len(jobs), *(len(list(f.glob("*.npz"))) for f in folders.values())))
 
 
-def export(policy: str) -> None:
-    run(sys.executable, TRAINING / "lindy_stock.py", "stock", "lindy_gpu_train.py", "export", policy)
-
-
 def train(args: argparse.Namespace) -> None:
     steps = json.loads((BASE / "info.json").read_text())["env_steps"] + args.steps
     run(sys.executable, TRAINING / "lindy_stock.py", "stock", "lindy_gpu_train.py", "train", args.name, "--plan", "--resume",
         "--start-from", BASE / "model.pt", "--envs", "16384", "--steps", str(steps),
         "--desired-kl", "0.004", "--max-lr", "1e-4", "--entropy", "0.002")
+    run(sys.executable, TRAINING / "lindy_stock.py", "stock", "lindy_gpu_train.py", "export", args.name)
 
 
 def check(args: argparse.Namespace) -> None:
-    export(args.policy)
     folder = TRAINING / "policies" / args.name
     if args.policy != args.name:
         folder.mkdir(exist_ok=True)
@@ -139,7 +135,6 @@ def prepare(args: argparse.Namespace) -> None:
 
 
 def exam(args: argparse.Namespace) -> None:
-    export(args.policy)
     run(SIM_PYTHON, TRAINING / "core4d_sim.py", "exam", TRAINING / "policies" / args.policy, TRAINING / "motions" / HELD_OUT)
 
 
@@ -170,7 +165,7 @@ def main() -> None:
     t.add_argument("name", nargs="?", default=LIBRARY, help="a motion, or a folder of them (default: the library)")
     t.add_argument("--steps", type=int, default=TRAIN_STEPS)
     t.set_defaults(func=train)
-    c = sub.add_parser("check", help="the gate: export, run in booster_deploy's MuJoCo, pass/fail and video")
+    c = sub.add_parser("check", help="the gate: run in booster_deploy's MuJoCo, pass/fail and video")
     c.add_argument("name", help="the motion")
     c.add_argument("--policy", default=LIBRARY, help="the trained policy that plays it (default: the library's)")
     c.set_defaults(func=check)

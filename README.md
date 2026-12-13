@@ -29,14 +29,22 @@ CORE4D clip -> retarget to the T1 -> clean -> train one policy on all clips -> c
 
 Each motion is played once as it is and four times with delay, wrong gains, other friction, noise and shoves.
 
-| Policy | Plain runs finished | Disturbed runs finished | Distance walked (median) | Joints off | Largest lean |
+| Policy in `training/policies/` | Plain runs finished | Disturbed runs finished | Distance walked (median) | Joints off | Largest lean |
 |---|---|---|---|---|---|
-| Before CORE4D training | 150 of 153 | 605 of 612 | 26% | 0.115 rad | |
-| Trained on CORE4D | 153 of 153 | 612 of 612 | 64% | 0.062 rad | 0.46 rad |
-| With the preview, short test | 153 of 153 | 612 of 612 | **84%** | 0.050 rad | 0.45 rad |
+| Before CORE4D training (not included) | 150 of 153 | 605 of 612 | 26% | 0.115 rad | |
+| `core4d_no_preview`: trained on CORE4D | 153 of 153 | 612 of 612 | 64% | 0.062 rad | 0.46 rad |
+| `core4d_all`: with the preview, short test | 153 of 153 | 612 of 612 | **84%** | 0.050 rad | 0.45 rad |
 
 The robot's safety stop is at 0.60 rad of lean. Distance is measured on the 47 motions that go further than 0.5 m.
 All of these numbers are from simulation.
+
+The commands use `core4d_all`. Each folder's `exam.json` has the result of every run.
+
+`two_robot_box/model_5000.pt` is the best checkpoint of the paused box task, for `collab_train.py --resume`. It doesn't
+solve the task: a helper force still held up 40% of the box's weight when it was saved.
+
+The policies learned from motions in [CORE4D](https://github.com/leolyliu/CORE4D-Instructions) (CC BY 4.0) and
+[LAFAN1](https://github.com/ubisoft/ubisoft-laforge-animation-dataset) (CC BY-NC-ND 4.0, so not for commercial use).
 
 ### Known limits
 
@@ -57,8 +65,7 @@ python3 training/core4d.py prepare 20231018/039 1     # person 1 of one clip, up
 Not in this repo, and needed to run it:
 - the CORE4D-Real dataset and the SMPL-X body models, from their owners;
 - [GMR](https://github.com/YanjieZe/GMR) in its own Python environment, for the retargeting;
-- the trained policies. `check`, `prepare` and `exam` need a trained checkpoint in `training/logs/mjw/`, and `train`
-  starts from a general policy in `training/policies/core4d_base/`.
+- for training only: the general policy that `train` starts from, in `training/policies/core4d_base/`.
 
 ## Files
 
