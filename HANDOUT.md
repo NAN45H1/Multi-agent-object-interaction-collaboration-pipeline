@@ -34,19 +34,23 @@ without any tracker, and the trackers are for **measuring** how far the real rob
 
 ### a. Test OmniRetarget's released weights (sim2real performance)
 
+We have no G1, so the released G1 weights can only be tested in simulation, and no released weight runs on our real
+T1. Task a therefore measures sim-to-sim transfer of their weights; the real-robot part of Problem 1 is tasks b and c.
+
 1. Install holosoma's inference setup (`scripts/setup_inference.sh`) and run the G1 dancing WBT policy sim-to-sim in
-   MuJoCo (`docs/workflows/sim-to-sim-wbt.md`). That is our baseline for what "transfers" means in their pipeline.
-2. If the lab's G1 is free: run the same policy on the real G1 in the gantry (`docs/workflows/real-robot-wbt.md`).
-3. On the T1, only the 29-joint locomotion policy exists. Check whether our T1's firmware can expose 29 joints; if not,
-   this step is skipped for the T1 and noted as a finding.
-4. Record per run: finished or fell, joint tracking error, and the same metrics as our own `core4d.py compare`, so
-   their policies and ours are judged the same way.
+   MuJoCo (`docs/workflows/sim-to-sim-wbt.md`), with and without extra disturbances (delay, gain and friction
+   changes, shoves). That is our baseline for how robust their weights are.
+2. Run their T1 locomotion policy (`loco/t1_29dof`) sim-to-sim the same way. It is for a 29-joint T1, so it can't run
+   on our 23-joint robot; this only shows how their T1 training transfers between simulators.
+3. Record per run: finished or fell, joint tracking error, largest lean, the same metrics as our own
+   `core4d.py check`, so their policies and ours are judged the same way.
 
 ### b. Replicate OmniRetarget's single-agent object interaction on the T1
 
 1. **Data.** Retarget OMOMO `largebox` clips (their demo, `robot_retarget.py --task-type object_interaction`) to the
    23-joint T1 with their `t1_23dof_w_largebox` model. Also retarget our CORE4D box clips the same way and compare the
-   ball-to-box gap with GMR (`training/ball_gap.py`; it was written for two robots, `a.npz` and `b.npz`, so it needs a one-robot option).
+   ball-to-box gap with GMR (`training/ball_gap.py`; it was written for the deleted two-robot clip library, so it needs a
+   one-robot version that reads OmniRetarget's output).
 2. **Train.** Single T1 + box, policy observing only its own sensors (like `g1_29dof_wbt_w_object`), box pose to the
    critic only.
    **Start from our general policy (it259000), not from scratch.** It already walks and balances on this T1 and
@@ -81,7 +85,7 @@ the randomization (box mass, friction, size) where the real runs fall outside it
 
 ## Order of work (to about 12 January 2027)
 
-1. a: holosoma's released G1 policy sim-to-sim, then on the real G1 if it's free (first week).
+1. a: holosoma's released G1 and T1 weights sim-to-sim (first week).
 2. In parallel: our single-T1 policy (no box) on the real T1 in the gantry, with the tracker on the trunk. This tests
    the tracker logging before the box is involved.
 3. b: T1 + box retargeting with OmniRetarget, then training fine-tuned from it259000.
@@ -90,4 +94,3 @@ the randomization (box mass, friction, size) where the real runs fall outside it
 ## Open questions
 
 - Which tracking system does the lab have (OptiTrack, Vicon, Vive...)?
-- Is the lab's G1 available for task a?
