@@ -2,7 +2,7 @@
 
 From human motion capture to a real Booster T1 humanoid. People in the [CORE4D](https://github.com/leolyliu/CORE4D-Instructions)
 dataset carry objects together; a T1 learns to copy one of them in simulation, and the policy is then checked for the real
-robot. The longer goal is two T1s carrying a box together.
+robot.
 
 ```
 CORE4D clip -> retarget to the T1 -> clean -> train one policy on all clips -> check in MuJoCo
@@ -23,7 +23,6 @@ CORE4D clip -> retarget to the T1 -> clean -> train one policy on all clips -> c
 | Real T1 hanging in the gantry | Not started | Needs the robot |
 | Real T1 walking free | Not started | After three clean full runs in the gantry |
 | Robot logs back into training | Not started | The comparison tool is ready; it needs the first robot log |
-| Two T1s carrying a box | Paused | The robots don't carry the box on their own yet. Code in `training/collab/` |
 
 ### Results on the 153 held-out motions
 
@@ -44,9 +43,6 @@ run. The largest lean was 0.47 rad with `core4d_all` and 0.51 rad with `core4d_n
 
 The commands use `core4d_all`. It had 32 billion steps after the general policy: 15 without the preview, then 17 with it.
 `train` does 15 with it from the start, which hasn't been run as one piece. Each folder's `exam.json` has the result of every run.
-
-`two_robot_box/model_5000.pt` is the best checkpoint of the paused box task, for `collab_train.py --resume`. It doesn't
-solve the task: a helper force still held up 40% of the box's weight when it was saved.
 
 The policies learned from motions in [CORE4D](https://github.com/leolyliu/CORE4D-Instructions) (CC BY 4.0) and
 [LAFAN1](https://github.com/ubisoft/ubisoft-laforge-animation-dataset) (CC BY-NC-ND 4.0, so not for commercial use).
@@ -81,6 +77,6 @@ Not in this repo, and needed to run it:
 | `training/lindy_gpu_train.py`, `mjw_env.py`, `mj_env.py`, `motion_plan.py` | Training in MuJoCo Warp |
 | `training/core4d_sim.py`, `core4d_rehearse.py` | The check, the exam and the rehearsal |
 | `training/lindy_deploy.py`, `core4d_compare.py` | The robot run, and its log against simulation |
-| `training/collab/`, `t1_model.py`, `t1_to_usd.py` | Two T1s and a box, in Isaac Lab (paused) |
+| `training/t1_model.py`, `t1_to_usd.py`, `ball_gap.py` | T1 model with the hand-ball collision spheres; hand-ball-to-box gap in a reference motion |
 
 "Lindy" in the file names is the T1 these scripts were written for.

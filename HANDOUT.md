@@ -46,7 +46,7 @@ without any tracker, and the trackers are for **measuring** how far the real rob
 
 1. **Data.** Retarget OMOMO `largebox` clips (their demo, `robot_retarget.py --task-type object_interaction`) to the
    23-joint T1 with their `t1_23dof_w_largebox` model. Also retarget our CORE4D box clips the same way and compare the
-   ball-to-box gap with GMR (`training/collab/ball_gap.py`).
+   ball-to-box gap with GMR (`training/ball_gap.py`; it was written for two robots, `a.npz` and `b.npz`, so it needs a one-robot option).
 2. **Train.** Single T1 + box, policy observing only its own sensors (like `g1_29dof_wbt_w_object`), box pose to the
    critic only.
    **Start from our general policy (it259000), not from scratch.** It already walks and balances on this T1 and
@@ -76,7 +76,7 @@ the randomization (box mass, friction, size) where the real runs fall outside it
 - **The starting policy for task b.** The general T1 policy it259000, fine-tuned on CORE4D (`training/policies/core4d_all/`),
   finished all 612 disturbed runs on 153 unseen motions in simulation and walks 93 % of the target distance. It has
   not run on the real robot yet.
-- **Contact checks.** `training/collab/ball_gap.py` measures how far the reference hand balls are from the box, and
+- **Contact checks.** `training/ball_gap.py` measures how far the reference hand balls are from the box, and
   `training/t1_model.py` adds the ball collision spheres that Booster's URDF is missing.
 
 ## Order of work (to about 12 January 2027)
