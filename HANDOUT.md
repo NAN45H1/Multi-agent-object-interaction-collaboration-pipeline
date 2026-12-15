@@ -45,8 +45,9 @@ box-carry motion (OMOMO / CORE4D) -> OmniRetarget (holosoma) to the 23-joint T1 
 
 ### 3. Real robot and trackers
 
-- A tracker on the box and one on the T1's trunk, logged at the robot's 50 Hz on the same clock as the robot's own
-  log. Calibrate the tracker-to-trunk offset once with the robot standing still in its prepare pose.
+- The lab has **OptiTrack**. Rigid-body marker sets on the box and on the T1's trunk, streamed live from Motive
+  (NatNet) to the robot's ROS 2 network and logged at the robot's 50 Hz on the same clock as the robot's own log.
+  The lab's Spot documentation already has an OptiTrack example (tracking Spot's gripper pose) to start from. Calibrate the tracker-to-trunk offset once with the robot standing still in its prepare pose.
 - Order: our existing box-free policy in the gantry first, to test the tracker logging. Then the box policy through
   the same gates as our pipeline (MuJoCo check, rehearsal, gantry with a light empty box, free with a spotter).
 - Measure: trunk and box distance from the path, box drops, and time with the balls on the box. Widen the
@@ -69,5 +70,5 @@ box-carry motion (OMOMO / CORE4D) -> OmniRetarget (holosoma) to the 23-joint T1 
 
 ## Open questions
 
-- Which tracking system does the lab have (OptiTrack, Vicon, Vive...)?
+- OptiTrack: how big is the capture area (it bounds the path), and which ROS 2 bridge does the lab's Spot example use?
 - What is the path (length, turns), and the box (size, mass)?
