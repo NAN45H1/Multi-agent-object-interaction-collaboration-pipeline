@@ -2,9 +2,12 @@ __pycache__/
 *.pyc
 # Booster's repos and the Python environments (training/setup_env.py)
 external/
-# made by the pipeline; motions and policies come from CORE4D, which is not ours to share
+# made by the pipeline
 training/logs/
 training/motions/
-training/policies/
+training/policies/*
+!training/policies/core4d_all/
+!training/policies/core4d_no_preview/
+!training/policies/two_robot_box/
 training/robot/
 training/runs/

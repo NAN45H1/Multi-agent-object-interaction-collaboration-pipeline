@@ -16,8 +16,8 @@ CORE4D clip -> retarget to the T1 -> clean -> train one policy on all clips -> c
 | Retargeting and cleaning | Done | 1,543 usable one-person motions: 1,390 to train on, 153 held out as a test |
 | Randomized training | Done | Random motor delay, gains, friction, masses, sensor noise and shoves |
 | MuJoCo check | Done | One plain and 20 disturbed runs per motion, with the robot's own safety stops |
-| Motion preview (the policy sees 0.6 s ahead) | Done, short test | See the results below |
-| Long training with the preview | **In progress** | 15 billion steps, about 6.5 hours on an RTX 5090 |
+| Motion preview (the policy sees 0.6 s ahead) | Done | Fixed most of the short walking; see the results below |
+| Long training with the preview | Done | 15 billion steps, 6.5 hours on an RTX 5090 |
 | Deploy, logging and safety stop | Done in simulation | The deploy program runs start to finish against a simulated T1. It has **never run on a real robot** |
 | One command from clip to robot package | Done | `core4d.py prepare`, about half a minute per clip |
 | Real T1 hanging in the gantry | Not started | Needs the robot |
@@ -29,14 +29,27 @@ CORE4D clip -> retarget to the T1 -> clean -> train one policy on all clips -> c
 
 Each motion is played once as it is and four times with delay, wrong gains, other friction, noise and shoves.
 
-| Policy | Plain runs finished | Disturbed runs finished | Distance walked (median) | Joints off | Largest lean |
+| Policy in `training/policies/` | Plain runs finished | Disturbed runs finished | Distance walked (median) | Joints off | Largest lean |
 |---|---|---|---|---|---|
-| Before CORE4D training | 150 of 153 | 605 of 612 | 26% | 0.115 rad | |
-| Trained on CORE4D | 153 of 153 | 612 of 612 | 64% | 0.062 rad | 0.46 rad |
-| With the preview, short test | 153 of 153 | 612 of 612 | **84%** | 0.050 rad | 0.45 rad |
+| Before CORE4D training (not included) | 150 of 153 | 605 of 612 | 26% | 0.115 rad | |
+| `core4d_no_preview`: trained on CORE4D | 153 of 153 | 612 of 612 | 64% | 0.062 rad | 0.46 rad |
+| With the preview, short test (not included) | 153 of 153 | 612 of 612 | 84% | 0.050 rad | 0.45 rad |
+| `core4d_all`: with the preview, long training | 153 of 153 | 612 of 612 | **93%** | 0.049 rad | 0.47 rad |
 
 The robot's safety stop is at 0.60 rad of lean. Distance is measured on the 47 motions that go further than 0.5 m.
 All of these numbers are from simulation.
+
+In a second test with 20 other disturbed runs per motion (3,060 runs per policy), both included policies finished every
+run. The largest lean was 0.47 rad with `core4d_all` and 0.51 rad with `core4d_no_preview`.
+
+The commands use `core4d_all`. It had 32 billion steps after the general policy: 15 without the preview, then 17 with it.
+`train` does 15 with it from the start, which hasn't been run as one piece. Each folder's `exam.json` has the result of every run.
+
+`two_robot_box/model_5000.pt` is the best checkpoint of the paused box task, for `collab_train.py --resume`. It doesn't
+solve the task: a helper force still held up 40% of the box's weight when it was saved.
+
+The policies learned from motions in [CORE4D](https://github.com/leolyliu/CORE4D-Instructions) (CC BY 4.0) and
+[LAFAN1](https://github.com/ubisoft/ubisoft-laforge-animation-dataset) (CC BY-NC-ND 4.0, so not for commercial use).
 
 ### Known limits
 
@@ -46,7 +59,7 @@ All of these numbers are from simulation.
 
 ## Use it
 
-[training/SIM2REAL.md](training/SIM2REAL.md) is the full guide: every stage, the randomization, and the steps on the robot.
+[HANDOUT.md](HANDOUT.md) is a short overview of the whole project. [training/SIM2REAL.md](training/SIM2REAL.md) is the full guide: every stage, the randomization, and the steps on the robot.
 
 ```
 python3 training/setup_env.py sim                     # MuJoCo; `warp` for GPU training, `robot` on the T1
@@ -57,8 +70,7 @@ python3 training/core4d.py prepare 20231018/039 1     # person 1 of one clip, up
 Not in this repo, and needed to run it:
 - the CORE4D-Real dataset and the SMPL-X body models, from their owners;
 - [GMR](https://github.com/YanjieZe/GMR) in its own Python environment, for the retargeting;
-- the trained policies. `check`, `prepare` and `exam` need a trained checkpoint in `training/logs/mjw/`, and `train`
-  starts from a general policy in `training/policies/core4d_base/`.
+- for training only: the general policy that `train` starts from, in `training/policies/core4d_base/`.
 
 ## Files
 

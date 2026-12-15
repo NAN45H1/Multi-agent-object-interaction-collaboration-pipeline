@@ -26,7 +26,7 @@ To make that policy again, for example with wider randomization after the first 
 | Stage | Command | Result |
 |---|---|---|
 | Library | `python3 training/core4d.py library` (7 min; delete `training/motions/core4d_all` and `core4d_heldout` first) | 1,390 motions to train on, 153 held out |
-| Train | `python3 training/core4d.py train` (about 6 h) | checkpoints in `training/logs/mjw/core4d_all/` |
+| Train | `python3 training/core4d.py train` (about 6 h) | the policy in `training/policies/core4d_all/`, replacing the one there |
 | Exam | `python3 training/core4d.py exam` | how it does on the held-out motions |
 
 If one clip still fails, train on it alone with `train core4d_<clip>`, then `check core4d_<clip> --policy core4d_<clip>`.
@@ -50,7 +50,7 @@ policy has never seen. Clips with under 2 s usable are left out.
 
 **Train.** Fine-tunes the general policy (it259000, in `training/policies/core4d_base/`) on the library with MuJoCo Warp.
 The policy sees the next 0.6 s of the motion (`motion_plan.py`): where the trunk goes and what the legs do. Without it,
-the robot walked only 64% of each motion's distance. Randomized in every episode, as constants in `mj_env.py`:
+the robot walked only 64% of each motion's distance (median); with it, 93%. Randomized in every episode, as constants in `mj_env.py`:
 
 | What | Range | Constant |
 |---|---|---|
