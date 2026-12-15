@@ -1,21 +1,19 @@
-# Handout: humanoid collaboration research
+# Handout: Sim2Real transfer with OmniRetarget (Problem 1)
 
 *Status as of 15 December 2026.*
 
-## Goal
+## Goal: Problem 1, Sim2Real transfer (Duc Manh, Justus)
 
-Two Booster T1 humanoids carry one box together, learned from people doing the same thing in the
-[CORE4D](https://github.com/leolyliu/CORE4D-Instructions) motion-capture dataset. The work has two parts:
+- **a.** Try the weights provided in OmniRetarget to test their sim2real performance.
+- **b.** Replicate OmniRetarget's single-agent object interaction: (i) a tracker on an object, for example a box, (ii) a
+  tracker on the Booster T1, (iii) track the Booster and object poses.
+- **c.** Test the object-interaction sim2real pipeline.
 
-1. **Single-T1 Sim2Real pipeline.** One T1 copies one person from a CORE4D clip, with no box. This is the reusable
-   path from motion capture to the real robot. Finished in simulation.
-2. **Two-T1 box carry.** Two T1s and a box in Isaac Lab, driven by one shared policy. Paused: the robots follow the
-   people, but they have not learned to carry the box.
+The earlier work below ("What's already done") is the starting point: a tested single-T1 Sim2Real pipeline without
+an object, and a paused two-T1 box-carry task. Our T1 has the stock forearm, which ends in a 3.1 cm ball instead of a
+hand. It can't grasp, so a box is carried by squeezing it between the balls or supporting it from below.
 
-Our T1s have the stock forearm, which ends in a 3.1 cm ball instead of a hand. They can't grasp, so a box is
-carried by squeezing it between the balls or supporting it from below.
-
-## Problem 1: Sim2Real transfer (Duc Manh, Justus)
+## What OmniRetarget released
 
 OmniRetarget's code is released as [holosoma](https://github.com/amazon-far/holosoma) (Amazon FAR). What it ships,
 checked on 15 Dec 2026 (commit `73073bd`):
@@ -28,8 +26,8 @@ checked on 15 Dec 2026 (commit `73073bd`):
 | Retargeting with a box | yes | yes: `models/t1/t1_23dof_w_largebox.xml`, OMOMO/LAFAN/mocap joint maps |
 
 Our T1 has 23 joints, so no released T1 weight runs on it as is, and no box-carrying weights are released for
-either robot. The retargeted dataset is on Hugging Face (`omniretarget/OmniRetarget_Dataset`). Which robots it covers is not
-checked yet.
+either robot. The retargeted dataset is on Hugging Face (`omniretarget/OmniRetarget_Dataset`). Its page
+describes G1 motions only, so T1 motions are retargeted by us.
 
 Important for the trackers: in holosoma's box task the **policy sees only the robot's own sensors** (joint states, IMU)
 and the reference motion. The box pose goes only to the critic during training. So the policy runs on the real robot
@@ -72,7 +70,7 @@ the randomization (box mass, friction, size) where the real runs fall outside it
 
 ## What's already done
 
-### 1. Single-T1 Sim2Real pipeline
+### Single-T1 Sim2Real pipeline (no object)
 
 ```
 CORE4D person -> GMR retarget to the T1 -> clean (feet, lean, speed limits) -> one policy trained on all clips
@@ -107,7 +105,7 @@ finished every run.
 3 s, 5 s and the whole clip), free standing only after three clean whole runs, and then `core4d.py compare` to feed the
 robot logs back into the randomization ranges.
 
-### 2. Two-T1 box carry (paused)
+### Two-T1 box carry (paused, after Problem 1)
 
 ```
 CORE4D (2 people + box) -> collab/core4d_to_t1.py (GMR, both people) -> collab_motion.py (MuJoCo FK, 50 fps)
