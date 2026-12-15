@@ -24,7 +24,7 @@ box-carry motion (OMOMO / CORE4D) -> OmniRetarget (holosoma) to the 23-joint T1 
   (`robot_retarget.py --task-type object_interaction`, model `models/t1/t1_23dof_w_largebox.xml`). It keeps the
   hand-to-box contacts, which plain body retargeting (GMR) loses: in our earlier box work the reference hand balls
   often didn't touch the box.
-- Build the path's reference by chaining the clip segments (pick up, walk carrying, turn, put down) and placing
+- Build the path's reference by chaining the clip segments (walk carrying, turn, stop) and placing
   their root trajectory on the predefined path. Keep turns and speeds inside what the clips contain.
 - Check every reference with `training/ball_gap.py` (ball-to-box gap; it needs a one-robot version that reads
   holosoma's output) and our own lean, height and joint-speed limits (`core4d_clean.py`). The lift from the floor

@@ -55,7 +55,7 @@ The policies learned from motions in [CORE4D](https://github.com/leolyliu/CORE4D
 
 ## Use it
 
-[HANDOUT.md](HANDOUT.md) is the plan for Problem 1, Sim2Real transfer with OmniRetarget. [training/SIM2REAL.md](training/SIM2REAL.md) is the full guide: every stage, the randomization, and the steps on the robot.
+[HANDOUT.md](HANDOUT.md) is the plan: one T1 carries a box along a set path. [training/SIM2REAL.md](training/SIM2REAL.md) is the full guide: every stage, the randomization, and the steps on the robot.
 
 ```
 python3 training/setup_env.py sim                     # MuJoCo; `warp` for GPU training, `robot` on the T1
