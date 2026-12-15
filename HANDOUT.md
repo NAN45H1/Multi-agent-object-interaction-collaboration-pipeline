@@ -15,7 +15,64 @@ Two Booster T1 humanoids carry one box together, learned from people doing the s
 Our T1s have the stock forearm, which ends in a 3.1 cm ball instead of a hand. They can't grasp, so a box is
 carried by squeezing it between the balls or supporting it from below.
 
-## 1. Single-T1 Sim2Real pipeline
+## Problem 1: Sim2Real transfer (Duc Manh, Justus)
+
+OmniRetarget's code is released as [holosoma](https://github.com/amazon-far/holosoma) (Amazon FAR). What it ships,
+checked on 15 Dec 2026 (commit `73073bd`):
+
+| Released | G1 | T1 |
+|---|---|---|
+| Whole-body tracking (WBT) weights | `wbt/fastsac_g1_29dof_dancing.onnx`, `ppo_g1_29dof_dancing.onnx` | none: "Booster T1 is not supported for WBT yet" |
+| WBT with an object (box) | training config `g1_29dof_wbt_w_object`, no released weights | none |
+| Locomotion (velocity) weights | `loco/g1_29dof/*.onnx` | `loco/t1_29dof/*.onnx`, for a 29-joint T1 (waist + wrists) |
+| Retargeting with a box | yes | yes: `models/t1/t1_23dof_w_largebox.xml`, OMOMO/LAFAN/mocap joint maps |
+
+Our T1 has 23 joints, so no released T1 weight runs on it as is, and no box-carrying weights are released for
+either robot. The retargeted dataset is on Hugging Face (`omniretarget/OmniRetarget_Dataset`). Which robots it covers is not
+checked yet.
+
+Important for the trackers: in holosoma's box task the **policy sees only the robot's own sensors** (joint states, IMU)
+and the reference motion. The box pose goes only to the critic during training. So the policy runs on the real robot
+without any tracker, and the trackers are for **measuring** how far the real robot and box are from the reference.
+
+### a. Test OmniRetarget's released weights (sim2real performance)
+
+1. Install holosoma's inference setup (`scripts/setup_inference.sh`) and run the G1 dancing WBT policy sim-to-sim in
+   MuJoCo (`docs/workflows/sim-to-sim-wbt.md`). That is our baseline for what "transfers" means in their pipeline.
+2. If the lab's G1 is free: run the same policy on the real G1 in the gantry (`docs/workflows/real-robot-wbt.md`).
+3. On the T1, only the 29-joint locomotion policy exists. Check whether our T1's firmware can expose 29 joints; if not,
+   this step is skipped for the T1 and noted as a finding.
+4. Record per run: finished or fell, joint tracking error, and the same metrics as our own `core4d.py compare`, so
+   their policies and ours are judged the same way.
+
+### b. Replicate OmniRetarget's single-agent object interaction on the T1
+
+1. **Data.** Retarget OMOMO `largebox` clips (their demo, `robot_retarget.py --task-type object_interaction`) to the
+   23-joint T1 with their `t1_23dof_w_largebox` model. Also retarget our CORE4D box clips the same way and compare the
+   ball-to-box gap with GMR (`training/collab/ball_gap.py`). This is the contact fix the two-T1 task needs anyway.
+2. **Train.** Single T1 + box, policy observing only its own sensors (like `g1_29dof_wbt_w_object`), box pose to the
+   critic only.
+   **Start from our general policy (it259000), not from scratch.** It already walks and balances on this T1 and
+   passed all 3,060 disturbed sim runs after the CORE4D fine-tune, so fine-tuning it on box motions is likely faster and
+   more robust than training a new policy. Train a from-scratch run alongside it to check.
+3. **Trackers.**
+   - i. A tracker (motion-capture marker set) on the box.
+   - ii. A tracker on the T1's trunk (and, if there are enough markers, on each forearm near the ball).
+   - iii. Log both poses at the robot's 50 Hz with the same clock as the robot's own log, and calibrate the
+     tracker-to-trunk offset once by standing the robot still in its prepare pose.
+   Open question: which tracking system the lab has (OptiTrack, Vicon, HTC Vive trackers...). That decides how
+   the logging is wired.
+4. **Measure:** box pose error and trunk pose error against the reference, box drops, and time with the balls on the box.
+
+### c. Test the object-interaction sim2real pipeline
+
+The same gates as our single-T1 pipeline, with a box: MuJoCo check with the box (plain + disturbed runs) -> rehearse
+-> gantry with a light empty box -> free standing with a spotter -> compare the tracker log with simulation, and widen
+the randomization (box mass, friction, size) where the real runs fall outside it.
+
+## What's already done
+
+### 1. Single-T1 Sim2Real pipeline
 
 ```
 CORE4D person -> GMR retarget to the T1 -> clean (feet, lean, speed limits) -> one policy trained on all clips
@@ -50,7 +107,7 @@ finished every run.
 3 s, 5 s and the whole clip), free standing only after three clean whole runs, and then `core4d.py compare` to feed the
 robot logs back into the randomization ranges.
 
-## 2. Two-T1 box carry (paused)
+### 2. Two-T1 box carry (paused)
 
 ```
 CORE4D (2 people + box) -> collab/core4d_to_t1.py (GMR, both people) -> collab_motion.py (MuJoCo FK, 50 fps)
@@ -80,13 +137,14 @@ dropped. The likely cause: GMR retargets bodies, not contacts, so the reference 
 - An uncapped quadratic squeeze penalty collapsed training; keep the force penalty capped.
 - Clips that start with the box mid-air should start with the balls already pressing on the box.
 
-## Next 4 weeks (to about 12 January 2027)
+## Order of work (to about 12 January 2027)
 
-1. Gantry and then free runs of the single-T1 policy on the real robot; log and compare with simulation.
-2. Two-robot retargeting study on the box clips: GMR against HOI-Retarget, each robot solved alone against both
-   solved together around the same box, judged by ball-to-box gap, foot sliding and joint limits.
-3. One box-carry retrain on the best retargeted motions.
-4. The InterMimicGen-style augmentation loop is future work.
+1. a: holosoma's released G1 policy sim-to-sim, then on the real G1 if it's free (first week).
+2. In parallel: single-T1 policy (no box) on the real T1 in the gantry, with the tracker on the trunk. This tests the
+   tracker logging before the box is involved.
+3. b: T1 + box retargeting with OmniRetarget, then training fine-tuned from it259000.
+4. c: the box policy through the gates and onto the real T1.
+5. The two-T1 box carry and the InterMimicGen-style augmentation loop come after Problem 1.
 
 ## What is not in this repo
 
